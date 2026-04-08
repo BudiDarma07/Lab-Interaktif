@@ -1,0 +1,412 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Beaker, Droplet, CheckCircle2, XCircle, RotateCcw, 
+  Info, FlaskConical, Coffee, Activity, Waves, 
+  Pill, Sparkles, Shirt, Wrench, UserCheck, 
+  TestTube, Citrus, Milk, ThermometerSun
+} from 'lucide-react';
+
+// Konstanta warna pH yang akurat (0-14)
+const PH_COLORS = {
+  0: '#ee2a24', 1: '#f04f23', 2: '#f47920', 3: '#f89e1b',
+  4: '#fbc011', 5: '#fff200', 6: '#c2d730', 7: '#8dc63f',
+  8: '#39b54a', 9: '#00a651', 10: '#00a99d', 11: '#0072bc',
+  12: '#2e3192', 13: '#1b1464', 14: '#662d91'
+};
+
+const SUBSTANCES = [
+  { id: 1, name: 'Air Murni', ph: 7, liquidColor: '#e0f7fa', icon: Droplet, iconColor: 'text-cyan-500', desc: 'Netral. Standar kehidupan sehari-hari.' },
+  { id: 2, name: 'Asam Lambung', ph: 1, liquidColor: '#f5f5f5', icon: Activity, iconColor: 'text-red-500', desc: 'Sangat Asam. Berperan dalam pencernaan makanan.' },
+  { id: 3, name: 'Air Lemon', ph: 2, liquidColor: '#fff59d', icon: ThermometerSun, iconColor: 'text-yellow-500', desc: 'Asam Kuat. Mengandung asam sitrat.' },
+  { id: 4, name: 'Cuka Dapur', ph: 3, liquidColor: '#fafafa', icon: FlaskConical, iconColor: 'text-slate-400', desc: 'Asam. Mengandung asam asetat.' },
+  { id: 5, name: 'Kopi Hitam', ph: 5, liquidColor: '#4e342e', icon: Coffee, iconColor: 'text-amber-800', desc: 'Asam Lemah. Memberikan rasa khas pada kopi.' },
+  { id: 6, name: 'Susu Sapi', ph: 6, liquidColor: '#ffffff', icon: TestTube, iconColor: 'text-slate-500', desc: 'Asam Lemah (Hampir netral). Mengandung asam laktat.' },
+  { id: 7, name: 'Darah Manusia', ph: 7, liquidColor: '#d32f2f', icon: Activity, iconColor: 'text-red-600', desc: 'Netral (tepatnya 7.4). Harus dijaga ketat oleh tubuh.' },
+  { id: 8, name: 'Air Laut', ph: 8, liquidColor: '#006064', icon: Waves, iconColor: 'text-teal-600', desc: 'Basa Lemah. Mengandung banyak mineral terlarut.' },
+  { id: 9, name: 'Obat Maag', ph: 9, liquidColor: '#e8f5e9', icon: Pill, iconColor: 'text-green-500', desc: 'Basa Lemah. Berfungsi menetralkan asam lambung.' },
+  { id: 10, name: 'Air Sabun', ph: 10, liquidColor: '#e1bee7', icon: Sparkles, iconColor: 'text-purple-400', desc: 'Basa. Membersihkan minyak dan lemak.' },
+  { id: 11, name: 'Pemutih', ph: 12, liquidColor: '#f3e5f5', icon: Shirt, iconColor: 'text-indigo-400', desc: 'Basa Kuat. Mengandung natrium hipoklorit.' },
+  { id: 12, name: 'Pembersih Pipa', ph: 14, liquidColor: '#e8eaf6', icon: Wrench, iconColor: 'text-slate-600', desc: 'Basa Sangat Kuat. Mengandung Natrium Hidroksida (NaOH).' },
+];
+
+export default function App() {
+  const [selectedSubstance, setSelectedSubstance] = useState(SUBSTANCES[0]);
+  const [isDipping, setIsDipping] = useState(false);
+  const [paperColor, setPaperColor] = useState('#ffeb3b'); // Warna netral kertas sblm dipakai
+  const [hasDipped, setHasDipped] = useState(false);
+  const [userGuess, setUserGuess] = useState(null);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  // Reset state saat zat diubah
+  const handleSubstanceChange = (sub) => {
+    setSelectedSubstance(sub);
+    setPaperColor('#ffeb3b');
+    setHasDipped(false);
+    setUserGuess(null);
+    setShowExplanation(false);
+  };
+
+  const handleDip = () => {
+    if (isDipping) return;
+    setIsDipping(true);
+    
+    // Waktu tunggu simulasi reaksi warna (Saat posisi celup paling bawah)
+    setTimeout(() => {
+      setPaperColor(PH_COLORS[selectedSubstance.ph]);
+      setHasDipped(true);
+    }, 1000);
+
+    // Waktu tunggu ditarik kembali dan dipampang ke atas
+    setTimeout(() => {
+      setIsDipping(false);
+    }, 2000);
+  };
+
+  const handleGuess = (phValue) => {
+    if (!hasDipped) return;
+    setUserGuess(phValue);
+    if (phValue === selectedSubstance.ph) {
+      setShowExplanation(true);
+    }
+  };
+
+  const resetExperiment = () => {
+    setPaperColor('#ffeb3b');
+    setHasDipped(false);
+    setUserGuess(null);
+    setShowExplanation(false);
+  };
+
+  const getSifatZat = (ph) => {
+    if (ph < 7) return "Asam";
+    if (ph === 7) return "Netral";
+    return "Basa";
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 text-slate-800 p-4 md:p-8 font-sans">
+      <div className="max-w-6xl mx-auto space-y-6">
+        
+        {/* Header */}
+        <header className="bg-white/80 backdrop-blur-md rounded-3xl shadow-sm p-8 text-center border border-white relative overflow-hidden">
+          {/* Dekorasi Background */}
+          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-500"></div>
+          <div className="absolute -left-10 -top-10 w-32 h-32 bg-blue-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
+          <div className="absolute -right-10 -bottom-10 w-32 h-32 bg-purple-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
+          
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide mb-4 border border-indigo-100 shadow-sm">
+              <UserCheck className="w-4 h-4" />
+              Guru Pembimbing: Ketut Sukarti
+            </div>
+            
+            <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-indigo-700 flex items-center justify-center gap-3 mb-3">
+              <Beaker className="w-10 h-10 text-blue-600" />
+              Lab Maya: Uji pH Indikator
+            </h1>
+            <p className="text-slate-600 max-w-2xl mx-auto text-lg">
+              Pelajari sifat asam dan basa berbagai zat di sekitar kita. Pilih cairan, celupkan kertas indikator, dan tebak nilai pH-nya dengan mencocokkan warnanya!
+            </p>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* Kolom Kiri: Area Praktikum */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            {/* Panel Pilihan Zat */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 p-6">
+              <h2 className="text-xl font-bold mb-4 text-slate-800 flex items-center gap-2">
+                <span className="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
+                Pilih Zat Cair
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {SUBSTANCES.map((sub) => {
+                  const Icon = sub.icon;
+                  return (
+                    <button
+                      key={sub.id}
+                      onClick={() => handleSubstanceChange(sub)}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all duration-300 ${
+                        selectedSubstance.id === sub.id
+                          ? 'bg-blue-50 border-blue-400 shadow-md transform scale-[1.02]'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-600'
+                      }`}
+                    >
+                      <div className={`p-2 rounded-full ${selectedSubstance.id === sub.id ? 'bg-white shadow-sm' : 'bg-slate-50'}`}>
+                        <Icon className={`w-6 h-6 ${sub.iconColor}`} />
+                      </div>
+                      <span className={`text-xs font-semibold text-center ${selectedSubstance.id === sub.id ? 'text-blue-700' : 'text-slate-600'}`}>
+                        {sub.name}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Panel Meja Praktikum */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 p-6">
+              <h2 className="text-xl font-bold mb-6 text-slate-800 flex items-center gap-2">
+                <span className="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                Meja Praktikum
+              </h2>
+              
+              {/* Lingkungan Meja Praktikum yang Realistis */}
+              <div className="relative h-80 rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-slate-50">
+                
+                {/* Latar Dinding */}
+                <div className="absolute top-0 w-full h-3/5 bg-slate-100">
+                  {/* Pola grid samar di dinding */}
+                  <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.3 }}></div>
+                </div>
+
+                {/* Meja */}
+                <div className="absolute bottom-0 w-full h-2/5 bg-gradient-to-b from-slate-300 to-slate-200 border-t border-slate-400/40">
+                  <div className="w-full h-2 bg-slate-400/20 shadow-sm"></div>
+                </div>
+
+                {/* Container Animasi Beaker & Kertas */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  
+                  {/* Kertas Indikator (Animasi Naik Turun & Terpampang) */}
+                  <div 
+                    className={`absolute transition-all duration-1000 ease-in-out flex flex-col items-center
+                      ${!hasDipped && !isDipping ? 'bottom-[170px] scale-100 z-40' : ''} 
+                      ${isDipping ? 'bottom-[40px] scale-100 z-20' : ''}
+                      ${hasDipped && !isDipping ? 'bottom-[160px] scale-[1.5] z-50 drop-shadow-2xl' : ''}
+                    `}
+                  >
+                    {/* Label Dinamis Kertas */}
+                    <div className={`text-[10px] uppercase tracking-wider mb-2 font-bold px-3 py-1 rounded-full shadow-sm border transition-all duration-500
+                      ${hasDipped && !isDipping 
+                        ? 'bg-blue-50 text-blue-700 border-blue-200 ring-2 ring-blue-100 scale-110' 
+                        : 'bg-white/90 text-slate-600 border-slate-200'}`}
+                    >
+                      {hasDipped && !isDipping ? 'Hasil Warna' : 'Indikator Universal'}
+                    </div>
+                    
+                    {/* Fisik Kertas */}
+                    <div className="w-8 h-28 bg-[#ffeb3b] rounded-sm shadow-[0_4px_10px_rgba(0,0,0,0.15)] border border-yellow-400 overflow-hidden relative">
+                       {/* Zona warna yang berubah di ujung bawah */}
+                       <div 
+                         className="absolute bottom-0 w-full h-14 transition-colors duration-1000 ease-in-out" 
+                         style={{ backgroundColor: paperColor }}
+                       >
+                         {/* Garis-garis samar kertas */}
+                         <div className="w-full h-full opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px)' }}></div>
+                         
+                         {/* Efek kilap basah sedikit setelah dicelup */}
+                         {hasDipped && <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/10"></div>}
+                       </div>
+                    </div>
+
+                    {/* Efek Glow tambahan saat kertas Terpampang (Selesai Dicelup) */}
+                    {hasDipped && !isDipping && (
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-32 bg-yellow-200/40 rounded-full filter blur-xl -z-10 animate-pulse"></div>
+                    )}
+                  </div>
+
+                  {/* Gelas Beaker 3D */}
+                  <div className="absolute bottom-6 z-30 flex items-end justify-center">
+                    
+                    {/* Bayangan di meja */}
+                    <div className="absolute -bottom-2 w-32 h-6 bg-black/15 rounded-[100%] filter blur-md"></div>
+                    
+                    {/* Fisik Gelas */}
+                    <div className="relative w-36 h-40 border-x-4 border-b-4 border-white/60 rounded-b-2xl bg-white/20 shadow-[inset_0_-10px_20px_rgba(255,255,255,0.5)] overflow-hidden flex items-end backdrop-blur-sm">
+                      
+                      {/* Efek takaran (Skala) */}
+                      <div className="absolute left-2 top-4 bottom-4 w-4 border-r-2 border-white/50 flex flex-col justify-between py-2 z-40 pointer-events-none">
+                        <div className="w-2 h-px bg-white/80"></div>
+                        <div className="w-3 h-px bg-white/90"></div>
+                        <div className="w-2 h-px bg-white/80"></div>
+                        <div className="w-3 h-px bg-white/90"></div>
+                        <div className="w-2 h-px bg-white/80"></div>
+                      </div>
+                      
+                      {/* Cairan di dalam gelas */}
+                      <div 
+                        className="w-full transition-colors duration-500 ease-in-out relative" 
+                        style={{ height: '65%', backgroundColor: selectedSubstance.liquidColor, opacity: 0.85 }}
+                      >
+                        {/* Efek permukaan air */}
+                        <div className="absolute top-0 left-0 w-full h-3 bg-white/40 rounded-[100%] -translate-y-1/2"></div>
+                        {/* Highlight cairan */}
+                        <div className="absolute top-0 right-2 w-4 h-full bg-white/20 rounded-full transform skew-x-12 blur-sm"></div>
+                      </div>
+                      
+                      {/* Highlight gelas kaca (Reflection) */}
+                      <div className="absolute top-0 left-4 w-6 h-full bg-gradient-to-r from-white/0 via-white/50 to-white/0 transform -skew-x-12 pointer-events-none z-50"></div>
+                    </div>
+                    
+                    {/* Label Gelas */}
+                    <div className="absolute -bottom-4 bg-slate-800 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-xl z-50 flex items-center gap-2 border border-slate-600">
+                      {selectedSubstance.name}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tombol Aksi */}
+              <div className="mt-8 flex justify-center gap-4">
+                <button
+                  onClick={handleDip}
+                  disabled={isDipping || hasDipped}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all shadow-md
+                    ${isDipping || hasDipped 
+                      ? 'bg-slate-200 text-slate-400 cursor-not-allowed' 
+                      : 'bg-blue-600 hover:bg-blue-700 text-white hover:shadow-lg transform hover:-translate-y-0.5'}`}
+                >
+                  <Droplet className="w-5 h-5" />
+                  Celupkan Kertas
+                </button>
+                
+                {hasDipped && !isDipping && (
+                  <button
+                    onClick={resetExperiment}
+                    className="flex items-center gap-2 bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 px-5 py-3 rounded-xl font-bold transition-all shadow-sm hover:shadow-md animate-in fade-in"
+                  >
+                    <RotateCcw className="w-5 h-5" />
+                    Ulangi
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Kolom Kanan: Pengukuran & Hasil */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className={`bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border-2 transition-all duration-500 p-6 
+              ${hasDipped && userGuess === null ? 'border-blue-400 ring-4 ring-blue-50' : 'border-slate-100'}`}
+            >
+              <h2 className="text-xl font-bold mb-6 text-slate-800 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
+                  Cocokkan Warna & Tebak pH
+                </div>
+                {hasDipped && !showExplanation && (
+                  <span className="text-xs font-bold text-blue-600 animate-pulse bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full shadow-sm">
+                    Klik nilai pH di bawah ini!
+                  </span>
+                )}
+              </h2>
+              
+              {/* Tabel Skala pH */}
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-8">
+                <div className="grid grid-cols-5 md:grid-cols-8 gap-2">
+                  {Object.entries(PH_COLORS).map(([ph, color]) => {
+                    const phNum = parseInt(ph);
+                    return (
+                      <button
+                        key={phNum}
+                        onClick={() => handleGuess(phNum)}
+                        disabled={!hasDipped}
+                        className={`group relative h-20 rounded-xl flex flex-col items-center justify-center transition-all border-4 
+                          ${!hasDipped ? 'opacity-50 cursor-not-allowed border-transparent' : 'hover:scale-110 hover:shadow-xl cursor-pointer hover:z-10'}
+                          ${userGuess === phNum ? 'scale-110 shadow-lg border-slate-800 z-10' : 'border-transparent shadow-sm'}
+                        `}
+                        style={{ backgroundColor: color }}
+                        aria-label={`Tebak pH ${phNum}`}
+                      >
+                        <span className={`text-xl font-extrabold drop-shadow-md ${phNum > 4 && phNum < 10 ? 'text-slate-800' : 'text-white'}`}>
+                          {phNum}
+                        </span>
+                        
+                        {/* Tooltip Sifat Zat saat di-hover */}
+                        <div className="absolute -bottom-10 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg whitespace-nowrap z-50 pointer-events-none shadow-lg">
+                          <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-800 rotate-45"></div>
+                          {getSifatZat(phNum)}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex justify-between text-xs font-bold text-slate-400 mt-3 px-2 uppercase tracking-wider">
+                  <span>Asam Kuat</span>
+                  <span>Netral</span>
+                  <span>Basa Kuat</span>
+                </div>
+              </div>
+
+              {/* Area Hasil & Feedback */}
+              <div className="min-h-[180px]">
+                {userGuess !== null && (
+                  <div className={`p-6 rounded-2xl border-2 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4 ${
+                    userGuess === selectedSubstance.ph 
+                      ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 shadow-green-100 shadow-lg' 
+                      : 'bg-gradient-to-br from-red-50 to-orange-50 border-red-200 shadow-red-100 shadow-lg'
+                  }`}>
+                    {userGuess === selectedSubstance.ph ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3 text-green-700 font-extrabold text-2xl">
+                          <CheckCircle2 className="w-8 h-8 text-green-500 fill-green-100" />
+                          Jawaban Tepat!
+                        </div>
+                        <p className="text-slate-700 text-lg">
+                          Luar biasa! Warna kertas indikator memang sesuai dengan <strong className="bg-green-200 px-2 py-0.5 rounded text-green-900">pH {selectedSubstance.ph}</strong>.
+                        </p>
+                        
+                        <div className="bg-white/80 backdrop-blur p-5 rounded-xl border border-green-100 shadow-sm mt-4 flex gap-4">
+                          <div className="bg-blue-100 p-2 rounded-lg h-fit">
+                            <Info className="w-6 h-6 text-blue-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-slate-800 text-lg flex items-center gap-2">
+                              Fakta: {selectedSubstance.name}
+                              <span className="text-xs bg-slate-200 px-2 py-1 rounded-full font-medium">{getSifatZat(selectedSubstance.ph)}</span>
+                            </h4>
+                            <p className="text-slate-600 mt-2 leading-relaxed">{selectedSubstance.desc}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 text-red-700 font-extrabold text-2xl">
+                          <XCircle className="w-8 h-8 text-red-500 fill-red-100" />
+                          Tebakan Kurang Tepat
+                        </div>
+                        <p className="text-slate-700 text-lg">
+                          Anda menebak <strong>pH {userGuess}</strong>. Coba perhatikan kembali warna kertas indikator yang <strong>terpampang di atas gelas</strong> dan bandingkan perlahan dengan skala warna!
+                        </p>
+                        <button 
+                          onClick={() => setUserGuess(null)}
+                          className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg hover:bg-red-50 font-semibold transition-colors"
+                        >
+                          Coba Tebak Lagi
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!hasDipped && (
+                  <div className="h-full flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl p-10 bg-slate-50/50">
+                    <div className="bg-white p-4 rounded-full shadow-sm mb-4">
+                      <Droplet className="w-10 h-10 text-blue-200" />
+                    </div>
+                    <p className="text-center font-bold text-slate-600 text-lg mb-1">Belum ada zat yang diuji</p>
+                    <p className="text-center text-slate-500">Pilih cairan dan celupkan kertas indikator di meja praktikum terlebih dahulu.</p>
+                  </div>
+                )}
+                
+                {hasDipped && userGuess === null && (
+                  <div className="h-full flex flex-col items-center justify-center text-blue-600 bg-blue-50/50 rounded-2xl p-10 border-2 border-blue-100 border-dashed">
+                    <Sparkles className="w-10 h-10 mb-4 text-blue-400 animate-bounce" />
+                    <p className="text-center font-bold text-lg mb-2">Warna Kertas Berubah!</p>
+                    <p className="text-center text-slate-600">
+                      Lihat warna kertas indikator yang membesar di meja praktikum, lalu <strong>klik angka yang paling cocok di atas!</strong>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  );
+}
